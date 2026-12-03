@@ -86,7 +86,7 @@ def call_alleles_10x(param):
             if name == "EMX1":
                 if allele == "CTTGGG":
                     allele = "*"
-                allele = allele.replace("CTCCC","")
+                allele = allele.replace("CTCCC", "")
             alleles.append(allele)
         key = (read.get_tag("UB"), read.get_tag("CB"), intID, *alleles)
         umi_counts[key] += 1

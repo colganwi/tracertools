@@ -140,7 +140,7 @@ experiment/
 tumors in one tissue), where editing starts at clone initiation and integration presence carries no clonal
 information. Clones are marked by the edits their founders installed. The method:
 
-1. Scores cell pairs by rarity-weighted shared edits, calibrated against column-permuted data, and seeds *units* as
+1. Scores cell pairs by rarity-weighted shared edits, calibrated against column-permuted data, and seeds _units_ as
    Leiden (CPM) communities of the resulting graph, so doublets do not chain clones.
 2. Summarizes each unit as a consensus signature and assigns every cell by a likelihood ratio against the unit
    signatures (leave-one-out, with an error floor), requiring a margin over the best unit of any other clone.
