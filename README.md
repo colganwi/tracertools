@@ -133,3 +133,43 @@ experiment/
 ```
 
 7. Make a copy of `/templates/process_10.ipynb` and follow instruction to complete processing and QC.
+
+## Calling clones from shared edits
+
+`tracertools.edit_clones` calls clones in samples with many small, independently initiated clones (e.g. hundreds of
+tumors in one tissue), where editing starts at clone initiation and integration presence carries no clonal
+information. Clones are marked by the edits their founders installed. The method:
+
+1. Scores cell pairs by rarity-weighted shared edits, calibrated against column-permuted data, and seeds *units* as
+   Leiden (CPM) communities of the resulting graph, so doublets do not chain clones.
+2. Summarizes each unit as a consensus signature and assigns every cell by a likelihood ratio against the unit
+   signatures (leave-one-out, with an error floor), requiring a margin over the best unit of any other clone.
+3. Joins units into clones by permutation-calibrated signature-vs-signature tests, then iterates until stable.
+
+It favors precision over recall: a clone whose founder made few edits before dividing may be split into several
+clones, and clones with one sampled cell are always unassigned. Requires `igraph` and `leidenalg`
+(`pip install 'tracertools[clones]'`).
+
+```python
+import tracertools as tt
+
+tt.edit_clones.call_edit_clones(tdata, key="characters", prefix="tumor")  # string states: '-' missing, '*' unedited
+tdata.obs[["clone", "clone_status", "clone_llr"]]  # clone is NaN if not assigned
+tdata.uns["clone_signatures"]  # clone, character, state, support, n_obs, background_freq
+figs = tt.edit_clones.plot_edit_clones(tdata)  # sizes, llr, heatmap
+
+# score cells left out of the call (e.g. low-detection cells) against the existing clones
+tt.edit_clones.assign_edit_clones(new_tdata, tdata.uns["clone_model"])
+```
+
+From the command line (use Slurm; ~1 min on 16 threads for ~6,000 cells):
+
+```bash
+tracertools call-edit-clones --tdata tdata.h5td --out clones.csv --signatures signatures.csv --plots plots/ \
+    --name tumor --threads 16
+```
+
+The defaults were validated on a 32 integration x 3 site recorder with ~5,750 cells (simulated pairwise precision
+0.98, recall 0.65). Before trusting them on a different recorder or dataset size, rerun the calibrated benchmark
+(`tracertools.edit_clones_sim`: `calibrate` -> `simulate` -> `evaluate`, or `/templates/edit_clones_benchmark.slurm`).
+The pairwise seeding step is O(n²) in the number of cells.

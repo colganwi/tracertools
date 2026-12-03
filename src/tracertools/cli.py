@@ -13,6 +13,11 @@ def main():
         "alleles-from-bam", parents=[scripts.alleles_from_bam_script.get_parser()], help="Call alleles from bam file"
     )
     subparsers.add_parser(
+        "call-edit-clones",
+        parents=[scripts.call_edit_clones_script.get_parser()],
+        help="Call clones from shared edits (many small clones)",
+    )
+    subparsers.add_parser(
         "count-integrations",
         parents=[scripts.count_integrations_script.get_parser()],
         help="Count integrations from allele counts files",
