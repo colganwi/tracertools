@@ -36,6 +36,7 @@ def get_parser():
 
 
 def has_cb_tag(bamfile):
+    """Check whether the reads of a bam file carry a CB (cell barcode) tag."""
     i = 0
     for read in bamfile.fetch(until_eof=True):
         i += 1
@@ -47,6 +48,7 @@ def has_cb_tag(bamfile):
 
 
 def call_alleles_10x(param):
+    """Call alleles for one intID from a 10x bam file (worker for a multiprocessing pool)."""
     # Setup
     intID, bam, barcode_start, barcode_end, sites, min_reads, extract_barcode, out, lock = param
     if len(sites) > 0:
@@ -86,7 +88,7 @@ def call_alleles_10x(param):
             if name == "EMX1":
                 if allele == "CTTGGG":
                     allele = "*"
-                allele = allele.replace("CTCCC","")
+                allele = allele.replace("CTCCC", "")
             alleles.append(allele)
         key = (read.get_tag("UB"), read.get_tag("CB"), intID, *alleles)
         umi_counts[key] += 1
@@ -120,6 +122,7 @@ def call_alleles_10x(param):
 
 
 def call_alleles_bulk(bam, barcode_start, barcode_end, sites, min_reads=10, extract_barcode=False):
+    """Call alleles from a bulk bam file."""
     # Process reads
     bamfile = pysam.AlignmentFile(bam, "rb")
     molecules = defaultdict(lambda: {**{name: None for name in sites.keys()}, "intID": None})
@@ -150,6 +153,7 @@ def call_alleles_bulk(bam, barcode_start, barcode_end, sites, min_reads=10, extr
 def alleles_from_bam(
     bam, out, barcode_start, barcode_end, site_positions, min_reads=10, extract_barcode=False, **kwargs
 ):
+    """Call alleles from a bam file and write allele counts."""
     # Parse the arguments
     sites = ast.literal_eval(site_positions)
     # print working directory
