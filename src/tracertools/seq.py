@@ -99,7 +99,7 @@ def sigma_threshold(x, max_sigma=3, n_components=2, min_threshold=1, log=False):
     return max(min_threshold, threshold)
 
 
-def select_allele(allele, sites=["RNF2", "HEK3", "EMX1"]):
+def select_allele(allele, sites=("RNF2", "HEK3", "EMX1")):
     """Select allele given conflicting sequencing reads."""
     agg_funcs = {col: "sum" if col in ["UMI", "readCount", "frac"] else "first" for col in allele.columns}
     aggregated = allele.groupby("n_alleles").agg(agg_funcs)

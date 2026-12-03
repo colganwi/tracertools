@@ -116,6 +116,7 @@ def infer_ancestral_characters(tdata, tree="tree", key="characters", edit_cost=0
 
 
 def indices_of_most_common(lst):
+    """Indices of the most common edited state in ``lst`` if it occurs more than once, else ``None``."""
     c = Counter(x for x in lst if x not in ("*", "-"))
     if not c:
         return None
@@ -453,7 +454,6 @@ def ancestral_characters(
     alphabet, val_to_idx, cost_matrix = _build_cost_matrix(characters, missing_state, unedited_state, reedit_penalty)
 
     n_chars = characters.shape[1]
-    n_states = len(alphabet)
 
     # Initialize all nodes with None
     node_attrs = {node: [None] * n_chars for node in tree.nodes}
@@ -592,6 +592,7 @@ def _reconstruct_sankoff_weighted(
 
 
 def count_branch_edits(tree, key="characters"):
+    """Store the number of character differences between parent and child in edge attribute ``n_edits``."""
     for u, v in tree.edges():
         n = sum(a != b for a, b in zip(tree.nodes[u][key], tree.nodes[v][key], strict=False))
         tree.edges[u, v]["n_edits"] = n

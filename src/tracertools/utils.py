@@ -227,7 +227,7 @@ def tree_to_newick(
         if record_node_names:
             name_string = f"{_name}"
         return (
-            "%s" % (_name,) + weight_string
+            f"{_name}" + weight_string
             if is_leaf
             else (
                 "("
