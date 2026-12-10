@@ -96,9 +96,10 @@ def call_clones(
     return alleles, cell_to_clone.reset_index(drop=False)
 
 
-def get_alleles(df, sites=["EMX1", "HEK3", "RNF2"]):
+def get_alleles(df, sites=("EMX1", "HEK3", "RNF2")):
+    """Set of ``intID + site + allele`` strings for the rows of ``df``."""
     alleles = []
-    for i, row in df.iterrows():
+    for _, row in df.iterrows():
         for site in sites:
             alleles.append(row["intID"] + site + str(row[site]))
     return set(alleles)
