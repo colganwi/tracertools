@@ -613,7 +613,7 @@ def laml(
             # A flat {state: prob} dict is applied to every character; a nested
             # {column: {state: prob}} dict specifies priors per character.
             if all(not isinstance(v, dict) for v in mutation_priors.values()):
-                mutation_priors = {col: mutation_priors for col in characters.columns}
+                mutation_priors = dict.fromkeys(characters.columns, mutation_priors)
             col_to_idx = {col: i for i, col in enumerate(characters.columns)}
             with open(priors_path, "w") as f:
                 for col, states in mutation_priors.items():
