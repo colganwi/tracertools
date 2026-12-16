@@ -191,7 +191,7 @@ def resolve_alleles(df: pd.DataFrame, *, sites: Sequence[str] | None = None) -> 
     excluded = set(keys) | set(sites) | {"n_alleles"} | set(num_cols)
     keep_first_cols = [c for c in to_collapse.columns if c not in excluded]
 
-    agg_dict = {c: "sum" for c in num_cols}
+    agg_dict = dict.fromkeys(num_cols, "sum")
     for c in keep_first_cols:
         agg_dict[c] = "first"
 
@@ -285,7 +285,7 @@ def read_sam(file, verbose=False):
     n = len(df)
     n_unmapped = sum(df["ref"] == "unmapped")
     if verbose:
-        print(f"{n} reads with {n_unmapped} unmapped ({n_unmapped/n*100:.2f}%)")
+        print(f"{n} reads with {n_unmapped} unmapped ({n_unmapped / n * 100:.2f}%)")
     return df
 
 
